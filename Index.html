@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kalkulator Kebutuhan Sesi PT</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        background: #f4f6f9;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+      }
+      .card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.1);
+        max-width: 420px;
+        width: 100%;
+      }
+      h2 {
+        text-align: center;
+        color: #333;
+        margin-bottom: 20px;
+      }
+      label {
+        font-weight: bold;
+        display: block;
+        margin-top: 10px;
+      }
+      input {
+        width: 100%;
+        padding: 8px;
+        margin: 6px 0 12px 0;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+      }
+      button {
+        width: 100%;
+        padding: 10px;
+        background: #28a745;
+        color: white;
+        font-size: 16px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+      button:hover {
+        background: #218838;
+      }
+      .result {
+        margin-top: 15px;
+        padding: 12px;
+        background: #f1f1f1;
+        border-radius: 8px;
+        font-size: 16px;
+        color: #444;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h2>Kalkulator Sesi PT</h2>
+
+      <label for="berat">Berat Badan (kg):</label>
+      <input
+        type="number"
+        id="berat"
+        placeholder="Masukkan berat badan"
+        min="30"
+        max="200"
+      />
+
+      <label for="tinggi">Tinggi Badan (cm):</label>
+      <input
+        type="number"
+        id="tinggi"
+        placeholder="Masukkan tinggi badan"
+        min="130"
+        max="220"
+      />
+
+      <button onclick="hitung()">Hitung Kebutuhan</button>
+
+      <div class="result" id="result">Hasil akan muncul di sini...</div>
+    </div>
+
+    <script>
+      function hitung() {
+        let berat = parseFloat(document.getElementById("berat").value);
+        let tinggi = parseFloat(document.getElementById("tinggi").value) / 100;
+
+        if (isNaN(berat) || isNaN(tinggi)) {
+          document.getElementById("result").innerHTML =
+            "⚠️ Mohon masukkan data dengan benar.";
+          return;
+        }
+
+        // Hitung BMI
+        let bmi = berat / (tinggi * tinggi);
+
+        let beratIdealMin = 18.5 * (tinggi * tinggi);
+        let beratIdealMax = 24.9 * (tinggi * tinggi);
+
+        let hasil = `<b>BMI Anda:</b> ${bmi.toFixed(1)}<br>
+                   🎯 Berat ideal: ${beratIdealMin.toFixed(
+                     1
+                   )} - ${beratIdealMax.toFixed(1)} kg<br><br>`;
+
+        // FAT LOSS
+        if (bmi > 24.9) {
+          let target = berat - beratIdealMax;
+          let minggu = target / 0.75; // asumsi turun 0.75kg/minggu
+          let sesi = Math.round(minggu * 3);
+
+          hasil += `📉 Program: <b>Fat Loss</b><br>
+                  Target turun: ${target.toFixed(1)} kg<br>
+                  Estimasi kebutuhan: <b>${sesi} sesi PT</b>`;
+        }
+        // WEIGHT GAIN
+        else if (bmi < 18.5) {
+          let target = beratIdealMin - berat;
+          let minggu = target / 0.35; // asumsi naik 0.35kg/minggu
+          let sesi = Math.round(minggu * 3);
+
+          hasil += `💪 Program: <b>Muscle Builder / Weight Gain</b><br>
+                  Target naik: ${target.toFixed(1)} kg<br>
+                  Estimasi kebutuhan: <b>${sesi} sesi PT</b>`;
+        }
+        // MAINTENANCE
+        else {
+          hasil += `✅ Program: <b>Maintenance / Healthy Life Coaching</b><br>
+                  Berat badan sudah ideal.<br>
+                  Rekomendasi: <b>12 sesi PT</b> (±3 bulan, 1x per minggu).`;
+        }
+
+        document.getElementById("result").innerHTML = hasil;
+      }
+    </script>
+  </body>
+</html>
